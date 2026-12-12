@@ -48,7 +48,7 @@ def fig_learning(rows, out, tag=None, smooth_k=3):
     Ns = sorted({r["N"] for r in rows})
     if not envs or not Ns:
         return
-    fig, axes = plt.subplots(len(envs), len(Ns), figsize=(DBL, 1.75 * len(envs) + 0.35), squeeze=False)
+    fig, axes = plt.subplots(len(envs), len(Ns), figsize=(DBL, 1.85 * len(envs) + 0.45), squeeze=False)
     for i, env in enumerate(envs):
         k = ret_key(env)
         for j, N in enumerate(Ns):
@@ -73,16 +73,16 @@ def fig_learning(rows, out, tag=None, smooth_k=3):
                 ax.set_title(("$N = " + f"{N:,}".replace(",", "{,}") + "$"))
             if j == 0:
                 ax.set_ylabel(f"{ENVS[env].split()[0]}\nreturn")
-            ax.tick_params(labelsize=6.5)
+            ax.tick_params(labelsize=8)
             if not rs:
                 ax.text(0.5, 0.5, "not run", ha="center", va="center", transform=ax.transAxes, color="0.5", fontsize=7)
     seen = {}
     for a in axes.ravel():
         for hnd, lab in zip(*a.get_legend_handles_labels()):
             seen.setdefault(lab, hnd)
-    fig.supxlabel("Environment steps (thousands)", fontsize=8, y=0.02)
+    fig.supxlabel("Environment steps (thousands)", fontsize=9, y=0.02)
     fig.tight_layout(h_pad=0.6, w_pad=0.4)
-    fig.legend(seen.values(), seen.keys(), loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=7, fontsize=6.5)
+    fig.legend(seen.values(), seen.keys(), loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=7, fontsize=8)
     save(fig, out, "fig_learning", tag)
 
 
@@ -125,7 +125,7 @@ def fig_scaling_cost(t, out, tag=None, rnd=None, ylim_return=None):
     panels = [("return_norm", "(a) Final return\n(random 0, FlashMAAC 1)", 1.0),
               ("task_success", "(b) Task success", None),
               ("speedup", "(c) Critic-update speed-up\nover FlashMAAC (same runs)", 1.0)]
-    fig, axes = plt.subplots(1, 3, figsize=(DBL, 2.2))
+    fig, axes = plt.subplots(1, 3, figsize=(DBL, 2.45))
     ls = {"spread": "-", "tag": "--"}
     ns = sorted(set(t.N))
     for ax, (col, title, ref) in zip(axes, panels):
@@ -136,8 +136,9 @@ def fig_scaling_cost(t, out, tag=None, rnd=None, ylim_return=None):
                 d = t[(t.env == env) & (t.method == m)].sort_values("N")
                 if d.empty or not np.isfinite(d[col]).any():
                     continue
-                ax.errorbar(d.N, d[col], yerr=d[col + "_ci"].fillna(0), color=OKABE.get(m), marker=MARK.get(m, "o"),
-                            ms=3.2, lw=1.0, ls=ls[env], capsize=1.5, elinewidth=0.6,
+                k = _order(set(t.method)).index(m) - 2.5            # small horizontal offset per critic
+                ax.errorbar(d.N * 2 ** (0.045 * k), d[col], yerr=d[col + "_ci"].fillna(0), color=OKABE.get(m),
+                            marker=MARK.get(m, "o"), ms=4.2, lw=1.2, ls=ls[env], capsize=2.5, elinewidth=1.1,
                             label=f"{LABEL.get(m, m)}" if env == "spread" else None)
             if col == "task_success" and rnd:
                 xs = [n for n in ns if (env, n) in rnd]
@@ -146,11 +147,11 @@ def fig_scaling_cost(t, out, tag=None, rnd=None, ylim_return=None):
         if ref is not None:
             ax.axhline(ref, color="0.4", lw=0.6, ls=":")
         ax.set_xscale("log", base=2)
-        ax.set_xticks(ns); ax.set_xticklabels([f"{n:,}" for n in ns], fontsize=6)
+        ax.set_xticks(ns); ax.set_xticklabels([f"{n:,}" for n in ns], fontsize=8)
         ax.xaxis.set_minor_formatter(NullFormatter())
-        ax.set_xlabel("Number of agents $N$", fontsize=7)
-        ax.set_title(title, fontsize=7)
-        ax.tick_params(labelsize=6.5)
+        ax.set_xlabel("Number of agents $N$", fontsize=8.5)
+        ax.set_title(title, fontsize=8.5)
+        ax.tick_params(labelsize=8)
     if ylim_return:
         axes[0].set_ylim(*ylim_return)
     axes[2].set_yscale("log")
@@ -164,7 +165,7 @@ def fig_scaling_cost(t, out, tag=None, rnd=None, ylim_return=None):
     seen["spread (solid)"] = plt.Line2D([], [], color="0.3", ls="-")
     seen["tag (dashed)"] = plt.Line2D([], [], color="0.3", ls="--")
     fig.tight_layout(w_pad=1.0)
-    fig.legend(seen.values(), seen.keys(), loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=5, fontsize=6.5)
+    fig.legend(seen.values(), seen.keys(), loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=4, fontsize=8)
     save(fig, out, "fig_scaling_cost", tag)
 
 
