@@ -31,7 +31,7 @@ critic. All critics here keep three conditions:
    embedding when encoders are shared across agents. Observations are normalized with running statistics instead
    (`--obs_norm running`, the default).
 
-`tests/test_all.py` checks this directly: changing a_i leaves Q_i(o, ·) bit-for-bit unchanged for every critic.
+`tests/test_all.py` checks this directly: changing a_i leaves Q_i(o, ·) unchanged to within 1e-6 for every critic.
 
 ## Install
 
